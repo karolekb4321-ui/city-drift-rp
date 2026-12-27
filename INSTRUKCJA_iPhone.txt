@@ -1,0 +1,22 @@
+CITY DRIFT RP — wersja webowa/PWA na iPhone
+
+WAŻNE:
+To jest paczka strony gry, nie aplikacja z App Store. Żeby Safari mogło ją dodać do ekranu początkowego jako PWA, pliki muszą być opublikowane pod adresem HTTPS. Samo otwarcie lokalnego ZIP/HTML z Plików nie uruchomi instalacji PWA ani service workera.
+
+JAK URUCHOMIĆ:
+1. Rozpakuj ZIP.
+2. Opublikuj zawartość folderu na hostingu obsługującym statyczne strony i HTTPS.
+3. Otwórz otrzymany adres HTTPS w Safari na iPhonie.
+4. Wybierz Udostępnij -> Dodaj do ekranu początkowego.
+
+W tej wersji:
+- prototyp jazdy 3D,
+- sterowanie dotykowe,
+- wybór wyglądu i pracy,
+- testowe zlecenie i ekonomia,
+- podstawowy cache plików strony.
+
+Ograniczenia:
+- Three.js jest ładowany z CDN, więc pierwsze uruchomienie wymaga internetu.
+- Nie ma jeszcze kont, multiplayera, serwerów, voice chatu ani aktualizacji zawartości z serwera.
+- Późniejsze aktualizacje strony będą wymagały publikacji nowych plików; mechanizm aktualizacji pobierze je po zmianie wersji cache.

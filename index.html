@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CITY DRIFT RP — Prototyp</title>
+<style>
+:root{--bg:#0b1018;--panel:#111b29;--line:#2b3c50;--cyan:#4de1dc;--gold:#ffc66d;--txt:#eef5ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,Segoe UI,sans-serif;overflow:hidden}
+#game{position:fixed;inset:0}canvas{display:block}
+.panel{background:linear-gradient(145deg,#142235ed,#0d1624ed);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px #0008;padding:16px}
+#hud{position:fixed;inset:14px 14px auto;display:flex;justify-content:space-between;pointer-events:none;gap:10px}
+#hud .panel{pointer-events:auto}.brand{font-weight:900;letter-spacing:2px;color:var(--cyan)}.muted{color:#a9bbce;font-size:12px}
+#stats{display:flex;gap:16px;margin-top:8px;font-weight:700}#menu{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#182a3cbb,#05080ddd);padding:16px}
+#menuCard{width:min(720px,100%);max-height:92vh;overflow:auto}.title{font-size:clamp(28px,6vw,48px);font-weight:950;line-height:1;margin:8px 0}.title span{color:var(--cyan)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0}
+.option{border:1px solid var(--line);border-radius:12px;padding:12px;background:#0b1522;cursor:pointer}.option.selected{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}.option strong{display:block;margin-bottom:4px}
+button{border:0;border-radius:12px;padding:13px 18px;font-weight:850;background:var(--cyan);color:#07141a;cursor:pointer}button.secondary{background:#26384d;color:white;border:1px solid #40546b}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.section{margin-top:16px}.section h3{margin:0 0 8px;font-size:14px;color:var(--gold);text-transform:uppercase;letter-spacing:1px}
+#help{position:fixed;left:14px;bottom:14px;max-width:330px;font-size:12px;line-height:1.55;pointer-events:none}
+#job{position:fixed;right:14px;bottom:14px;width:min(290px,calc(100vw - 28px));display:none}
+#toast{position:fixed;top:100px;left:50%;transform:translateX(-50%);background:#101d2c;border:1px solid var(--cyan);padding:10px 16px;border-radius:30px;display:none}
+#mobile{position:fixed;bottom:20px;left:0;right:0;display:none;justify-content:space-between;padding:0 18px;pointer-events:none}
+.pad{display:flex;gap:8px;pointer-events:auto}.pad button{width:58px;height:58px;border-radius:50%;background:#102337dd;color:white;border:1px solid #4de1dc88;padding:0}
+@media(max-width:700px){#stats{gap:8px;font-size:12px}#help{bottom:96px}#mobile{display:flex}}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0b1018">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CITY DRIFT">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud" style="display:none">
+ <div class="panel"><div class="brand">CITY DRIFT RP</div><div class="muted" id="playerLabel">Kierowca • BMW E46</div><div id="stats"><span>💵 <b id="cash">2 500</b> zł</span><span>⭐ <b id="rep">0</b></span></div></div>
+ <div class="panel" style="text-align:right"><b id="carLabel">BMW E46</b><div class="muted" id="speed">0 km/h</div><div class="muted">PROTOTYP • TRYB SOLO</div></div>
+</div>
+<div id="menu"><div id="menuCard" class="panel">
+ <div class="brand">OTWARTY ŚWIAT • WERSJA TESTOWA 0.1</div>
+ <div class="title">CITY <span>DRIFT</span> RP</div>
+ <p class="muted">Stwórz postać, odbierz kluczyki do BMW E46 i rozpocznij życie w mieście.</p>
+ <div class="section"><h3>1. Twoja postać</h3><div class="grid" id="avatars">
+  <div class="option selected" data-avatar="street"><strong>Streetwear</strong><span class="muted">Luźny miejski styl</span></div>
+  <div class="option" data-avatar="smart"><strong>Elegancki</strong><span class="muted">Styl biznesowy</span></div>
+  <div class="option" data-avatar="sport"><strong>Sportowy</strong><span class="muted">Styl kierowcy</span></div>
+ </div></div>
+ <div class="section"><h3>2. Wybierz pierwszą pracę</h3><div class="grid" id="jobs">
+  <div class="option selected" data-job="Kurier"><strong>📦 Kurier</strong><span class="muted">Dostarczaj paczki po mieście</span></div>
+  <div class="option" data-job="Taksówkarz"><strong>🚕 Taksówkarz</strong><span class="muted">Przewoź mieszkańców</span></div>
+  <div class="option" data-job="Mechanik"><strong>🔧 Mechanik</strong><span class="muted">Pomagaj kierowcom</span></div>
+  <div class="option" data-job="Budowlaniec"><strong>🏗️ Budowlaniec</strong><span class="muted">Pracuj na miejskich budowach</span></div>
+ </div></div>
+ <div class="row"><button id="start">WEJDŹ DO MIASTA</button><button class="secondary" id="about">Co zawiera prototyp?</button></div>
+ <p class="muted" id="note">Sterowanie: W/S — gaz i wsteczny, A/D — skręt, SPACJA — drift, E — rozpocznij zlecenie. Na telefonie użyj przycisków ekranowych.</p>
+ </div></div>
+<div id="job" class="panel"><div class="brand">URZĄD PRACY</div><b id="jobTitle">Zlecenie: Kurier</b><p class="muted" id="jobDesc">Dostarcz przesyłkę do oznaczonego punktu.</p><div class="row"><button id="accept">Przyjmij zlecenie</button><button class="secondary" id="closeJob">Zamknij</button></div></div>
+<div id="help" class="panel" style="display:none">W/S — jazda • A/D — skręt • SPACJA — drift<br>E — urząd pracy / zlecenie • R — ustaw auto ponownie<br><span class="muted">Jedź do żółtego znacznika, aby wykonać zlecenie.</span></div>
+<div id="toast"></div>
+<div id="mobile"><div class="pad"><button data-key="a">◀</button><button data-key="d">▶</button></div><div class="pad"><button data-key=" " style="color:#ffc66d">DRIFT</button><button data-key="w">▲</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+<script>
+(()=>{
+const root=document.getElementById('game');let scene,camera,renderer,car,carBody,vel=0,heading=0,cash=2500,rep=0,job='Kurier',avatar='street',active=false,mission=false,target,keys={};
+const $=id=>document.getElementById(id);
+function choose(group,attr){document.querySelectorAll('#'+group+' .option').forEach(el=>el.onclick=()=>{document.querySelectorAll('#'+group+' .option').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');if(attr==='data-job')job=el.dataset.job;else avatar=el.dataset.avatar})}
+choose('avatars','data-avatar');choose('jobs','data-job');
+$('about').onclick=()=>alert('To grywalny prototyp solo: jazda po małym mieście, kreator wyglądu, wybór pracy, proste zlecenie i ekonomia testowa. Multiplayer, serwery 32-osobowe, voice chat i aplikacje sklepowe nie są jeszcze podłączone.');
+function init(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7c8);scene.fog=new THREE.Fog(0x9bb7c8,90,260);
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));root.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xe4f4ff,0x59616a,2));let sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-30,60,20);scene.add(sun);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshStandardMaterial({color:0x45535b}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
+ const roadmat=new THREE.MeshStandardMaterial({color:0x252c32}),side=new THREE.MeshStandardMaterial({color:0x8c9694}),line=new THREE.MeshStandardMaterial({color:0xe9d98b});
+ function road(x,z,w,d){let m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),roadmat);m.position.set(x,-.02,z);scene.add(m);for(let i=-Math.floor(d/10);i<Math.floor(d/10);i++){let dash=new THREE.Mesh(new THREE.BoxGeometry(.22,.03,3),line);dash.position.set(x,-.0,z+i*10);scene.add(dash)}}
+ road(0,0,18,240);road(0,0,240,18);
+ for(let i=-5;i<=5;i++){for(let j=-5;j<=5;j++){if(Math.abs(i)<2&&Math.abs(j)<2)continue;let x=i*27,z=j*27;if(Math.abs(x)<13||Math.abs(z)<13)continue;
+ let h=8+Math.random()*25,w=10+Math.random()*8,d=10+Math.random()*8;
+ let b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:[0x657785,0x8a8278,0x526b70,0x777d88][Math.floor(Math.random()*4)]}));b.position.set(x,h/2,z);scene.add(b);
+ let winmat=new THREE.MeshStandardMaterial({color:0x9bc4d1,metalness:.2,roughness:.3});
+ for(let yy=3;yy<h-1;yy+=3){let win=new THREE.Mesh(new THREE.BoxGeometry(w+.02,.8,.08),winmat);win.position.set(x,yy,z+d/2+.05);scene.add(win)}
+ }}
+ // park strip and trees
+ for(let i=0;i<12;i++){let x=35+(i%4)*6,z=-35-Math.floor(i/4)*8;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,3),new THREE.MeshStandardMaterial({color:0x59402b}));trunk.position.set(x,1.5,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.SphereGeometry(2.2,8,7),new THREE.MeshStandardMaterial({color:0x39734b}));crown.position.set(x,4,z);scene.add(crown)}
+ car=new THREE.Group();carBody=new THREE.Mesh(new THREE.BoxGeometry(2.05,.65,4.35),new THREE.MeshStandardMaterial({color:0x1d526f,metalness:.7,roughness:.28}));carBody.position.y=.85;car.add(carBody);
+ let roof=new THREE.Mesh(new THREE.BoxGeometry(1.7,.65,2.15),new THREE.MeshStandardMaterial({color:0x17232c,metalness:.4}));roof.position.set(0,1.45,-.15);car.add(roof);
+ let glass=new THREE.Mesh(new THREE.BoxGeometry(1.72,.48,1.9),new THREE.MeshStandardMaterial({color:0x6f9ca8,transparent:true,opacity:.65}));glass.position.set(0,1.47,-.15);car.add(glass);
+ for(let x of [-1,1])for(let z of [-1.4,1.4]){let wh=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,16),new THREE.MeshStandardMaterial({color:0x111111}));wh.rotation.z=Math.PI/2;wh.position.set(x,.45,z);car.add(wh)}
+ car.position.set(0,0,0);scene.add(car);
+ target=new THREE.Mesh(new THREE.TorusGeometry(2.4,.22,8,24),new THREE.MeshStandardMaterial({color:0xffc66d,emissive:0x6b3b00}));target.rotation.x=Math.PI/2;target.position.set(42,.2,-42);target.visible=false;scene.add(target);
+ window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+ animate();
+}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+function animate(){requestAnimationFrame(animate);if(!scene)return;
+ if(active){let accel=(keys.w?0.014:0)+(keys.s?-.01:0);vel+=accel;vel*=keys[' ']?.985:.965;vel=Math.max(-.25,Math.min(.62,vel));
+ let steer=(keys.a?1:0)-(keys.d?1:0);heading+=steer*vel*.055*(keys[' ']?1.7:1);
+ car.rotation.y=heading;car.position.x+=Math.sin(heading)*vel*1.6;car.position.z+=Math.cos(heading)*vel*1.6;
+ car.position.x=Math.max(-112,Math.min(112,car.position.x));car.position.z=Math.max(-112,Math.min(112,car.position.z));
+ let desired=new THREE.Vector3(car.position.x-Math.sin(heading)*10,6.2,car.position.z-Math.cos(heading)*10);camera.position.lerp(desired,.09);camera.lookAt(car.position.x,1,car.position.z);
+ $('speed').textContent=Math.round(Math.abs(vel)*210)+' km/h';
+ if(keys[' ']&&Math.abs(vel)>.08){rep+=.03;$('rep').textContent=Math.floor(rep)}
+ if(mission&&target.visible&&car.position.distanceTo(target.position)<5){mission=false;target.visible=false;cash+=450;rep+=15;$('cash').textContent=cash.toLocaleString('pl-PL');$('rep').textContent=Math.floor(rep);toast('Zlecenie wykonane! +450 zł i +15 reputacji')}
+ }
+ renderer.render(scene,camera)}
+$('start').onclick=()=>{init();active=true;$('menu').style.display='none';$('hud').style.display='flex';$('help').style.display='block';$('jobTitle').textContent='Zlecenie: '+job;$('playerLabel').textContent='Nowy kierowca • '+avatar+' • BMW E46';toast('Witaj w mieście! Podejdź do urzędu pracy klawiszem E.');};
+$('accept').onclick=()=>{mission=true;target.visible=true;$('job').style.display='none';toast('Zlecenie przyjęte — jedź do żółtego znacznika!')};
+$('closeJob').onclick=()=>$('job').style.display='none';
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if(k==='e'&&active){$('job').style.display='block'}if(k==='r'&&car){car.position.set(0,0,0);vel=0;heading=0;toast('Auto ustawione ponownie')}});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+})();
+</script></body></html>
